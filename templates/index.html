@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CertiCadena</title><link rel="stylesheet" href="/static/app.css"><script defer src="/static/ethers.umd.min.js"></script><script defer src="/static/app.js"></script></head>
+<body>
+<header><a class="brand" href="/">CertiCadena<span>Certificados de cursos</span></a><div id="network">Conectando con la red…</div><button id="connect">Conectar billetera</button><button id="demo" class="secondary" hidden>Entrar al laboratorio</button><button id="logout" class="secondary" hidden>Salir</button></header>
+<main>
+<section class="intro"><p class="eyebrow">REGISTRO Y VERIFICACIÓN</p><h1>Un certificado que puedes comprobar.</h1><p>Emite documentos con firma de billetera y verifica su huella digital en la cadena.</p><div id="account"></div></section>
+<nav aria-label="Secciones"><button data-tab="certificados" class="active">Certificados</button><button data-tab="alumnos">Alumnos</button><button data-tab="cursos">Cursos</button><button data-tab="verificar">Verificar un PDF</button><button data-tab="historial">Historial</button><button data-tab="bloques">Explorador</button></nav>
+<p id="status" role="status" aria-live="polite">Conecta una billetera para administrar certificados. Puedes verificar un PDF sin iniciar sesión.</p>
+<section id="certificados" class="tab">
+<div class="section-title"><div><h2>Certificados emitidos</h2><p>Prepara el documento y confirma su registro en la cadena.</p></div><button id="refresh" class="secondary">Actualizar</button></div>
+<form id="certificate-form" class="card form-row"><label>Alumno<select name="alumno_id" id="student-select" required><option value="">Seleccione un alumno</option></select></label><label>Curso<select name="curso_id" id="course-select" required><option value="">Seleccione un curso</option></select></label><button type="submit">Preparar certificado</button></form>
+<div class="table-wrap"><table><thead><tr><th>Alumno y curso</th><th>Código</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="cert-list"><tr><td colspan="4">Los certificados aparecerán aquí.</td></tr></tbody></table></div>
+</section>
+<section id="alumnos" class="tab" hidden><h2>Alumnos</h2><form id="student-form" class="card form-row"><label>Carnet<input name="carnet" maxlength="25" required></label><label>Nombres<input name="nombres" maxlength="100" required></label><label>Apellidos<input name="apellidos" maxlength="100" required></label><button>Guardar alumno</button></form><div id="student-list" class="list"></div></section>
+<section id="cursos" class="tab" hidden><h2>Cursos</h2><form id="course-form" class="card form-row"><label>Nombre del curso<input name="nombre" maxlength="120" required></label><label>Horas académicas<input name="horas" type="number" min="1" max="2000" required></label><button>Guardar curso</button></form><div id="course-list" class="list"></div></section>
+<section id="verificar" class="tab" hidden><h2>Verificar un certificado</h2><p>Escribe el código que aparece en el certificado y selecciona el archivo original.</p><form id="verify-form" class="card"><label>Código del certificado<input name="codigo" placeholder="Código completo de 36 caracteres" maxlength="36" required></label><label>Archivo PDF<input name="archivo" type="file" accept="application/pdf" required></label><button>Comprobar en la cadena</button></form><div id="verify-result" role="status"></div></section>
+<section id="historial" class="tab" hidden><h2>Bitácora de operaciones</h2><div id="audit-list" class="list"></div></section>
+<section id="bloques" class="tab" hidden><h2>Explorador de bloques</h2><p>Consulta el bloque actual, su huella, el bloque anterior y las transacciones.</p><button id="blocks-refresh" class="secondary">Actualizar bloques</button><div id="block-list" class="list"></div></section>
+<footer>Proyecto académico de Arquitectura y Estructuras de Sistema · <span id="footer-network"></span></footer>
+</main>
+<dialog id="confirm-dialog"><h2>Registrar en la cadena</h2><p>La operación requiere la firma del emisor y el pago de <strong>0,001 ETH</strong>, además del gas de la red seleccionada.</p><p id="confirm-code" class="mono"></p><div class="actions"><button id="confirm-cancel" class="secondary">Cancelar</button><button id="confirm-send">Firmar y registrar</button></div></dialog>
+</body></html>
