@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+hide circle
+class Usuario {
++id: int
++direccion: string
++nombre: string
+}
+class Alumno {
++id: int
++carnet: string
++nombres: string
++apellidos: string
+}
+class Curso {
++id: int
++nombre: string
++horas: int
+}
+class Certificado {
++codigo: UUID
++documento_hash: string
++estado: Estado
++tx_hash: string
++preparar()
++confirmar()
+}
+class Bitacora {
++id: int
++accion: string
++detalle: string
+}
+class Certificados <<Solidity>> {
++propietario: address
++tarifa: uint256
++registrar()
++verificar()
++retirar()
+}
+Usuario "1" -- "0..*" Certificado : emite
+Alumno "1" -- "0..*" Certificado : recibe
+Curso "1" -- "0..*" Certificado : acredita
+Usuario "1" -- "0..*" Bitacora : realiza
+Certificado "0..1" -- "0..*" Bitacora : registra
+Certificado ..> Certificados : ancla huella
+
+@enduml

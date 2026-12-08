@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+node "Equipo del usuario" {
+
+ artifact "Navegador y billetera" as Browser
+
+}
+node "Servidor de la aplicacion" {
+
+ artifact "Flask" as API
+ artifact "PDF" as PDF
+
+}
+node "Servidor SQL" {
+database "CertiCadena" as DB
+}
+cloud "Red Ethereum de destino" {
+
+ node "Nodo independiente A" as A
+ node "Nodo independiente B" as B
+ artifact "Contrato Certificados" as SC
+ A -- B : protocolo P2P
+ A -- SC
+
+}
+Browser --> API : HTTPS
+API --> DB : SQL
+API --> PDF
+Browser --> A : transaccion firmada
+API --> B : JSON-RPC
+note bottom of A : Arquitectura publica prevista\nLa prueba entregada usa Ganache local
+
+@enduml

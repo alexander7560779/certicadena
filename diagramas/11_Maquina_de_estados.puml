@@ -1,0 +1,16 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+[*] --> Preparado : PDF y huella guardados
+state "PREPARADO" as Preparado
+state "CONFIRMADO" as Confirmado
+Preparado --> Preparado : cancelacion, fallo o espera\nconservar PDF y permitir reintento
+Preparado --> Confirmado : recibo valido y evento coincidente
+Confirmado --> Confirmado : mismo recibo\nresponder OK
+note bottom of Confirmado : El codigo y la huella\npermanecen registrados.\nSQL impide editar y borrar.
+
+@enduml

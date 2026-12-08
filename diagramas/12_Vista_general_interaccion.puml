@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+start
+:<<interaction>>
+Autenticar mediante reto firmado;
+:<<interaction>>
+Preparar PDF y persistir huella;
+if (Firma autorizada?) then (si)
+ :<<interaction>>
+Enviar transaccion al contrato;
+ :<<interaction>>
+Validar recibo y evento;
+ :<<interaction>>
+Confirmar en SQL;
+else (no)
+ :<<interaction>>
+Mostrar documento pendiente;
+endif
+:<<interaction>>
+Verificar archivo contra contrato;
+stop
+
+@enduml

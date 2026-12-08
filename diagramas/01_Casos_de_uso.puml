@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+left to right direction
+actor Emisor
+actor Verificador
+rectangle CertiCadena {
+
+ usecase "Ingresar con firma" as Login
+ usecase "Registrar alumno" as Alumno
+ usecase "Registrar curso" as Curso
+ usecase "Preparar certificado" as Preparar
+ usecase "Firmar registro y pagar ETH" as Registrar
+ usecase "Confirmar transaccion" as Confirmar
+ usecase "Verificar PDF" as Verificar
+ usecase "Consultar bloques" as Explorar
+
+}
+Emisor --> Login
+Emisor --> Alumno
+Emisor --> Curso
+Emisor --> Preparar
+Emisor --> Registrar
+Registrar ..> Confirmar : <<include>>
+Verificador --> Verificar
+Verificador --> Explorar
+Emisor --> Explorar
+
+@enduml

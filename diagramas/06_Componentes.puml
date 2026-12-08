@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+component "Interfaz web" as UI
+component "Billetera" as Wallet
+component "API Flask" as API
+component "Acceso SQL" as SQL
+component "Generador PDF" as PDF
+component "Contrato Certificados" as SC
+database "MySQL / MariaDB" as DB
+UI --> API : solicitudes
+UI --> Wallet : firma
+Wallet --> SC : transaccion
+API --> SQL
+SQL --> DB : procedimientos
+API --> PDF
+API --> SC : JSON-RPC de lectura
+
+@enduml

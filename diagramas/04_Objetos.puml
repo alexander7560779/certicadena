@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+object "ana : Alumno" as a {
+id = 1
+carnet = DEMO-001
+nombres = Ana
+apellidos = Perez
+}
+object "python : Curso" as c {
+id = 1
+nombre = Python inicial
+horas = 20
+}
+object "emisor : Usuario" as u {
+id = 1
+direccion = 0xf39F...2266
+}
+object "certificado : Certificado" as r {
+codigo = UUID de ejemplo
+estado = CONFIRMADO
+documento_hash = SHA-256 del PDF
+}
+u -- r : emite
+a -- r : recibe
+c -- r : acredita
+note bottom of r : Instancia ilustrativa del modelo
+
+@enduml

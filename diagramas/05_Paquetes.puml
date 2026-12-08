@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+package "Interfaz" as UI {
+ [HTML y CSS]
+[app.js] 
+}
+package "Aplicacion" as APP {
+ [app.py]
+[db.py] 
+}
+package "Persistencia" as DB {
+ [esquema.sql]
+[PDF originales] 
+}
+package "Cadena" as CHAIN {
+ [Certificados.sol]
+[ABI y bytecode] 
+}
+UI ..> APP : HTTPS y JSON
+APP ..> DB : SQL y archivos
+UI ..> CHAIN : firma y transaccion
+APP ..> CHAIN : consulta y recibos
+
+@enduml

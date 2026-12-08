@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+allowmixing
+rectangle "Aplicacion CertiCadena" {
+
+ rectangle "web : Interfaz" as web
+ rectangle "servicio : API" as api
+ rectangle "repositorio : SQL" as sql
+ rectangle "generador : PDF" as pdf
+ rectangle "cliente : Web3" as w3
+ web -- api : peticiones
+ api -- sql : operaciones
+ api -- pdf : generar
+ api -- w3 : consultar
+
+}
+note bottom of api : Vista de partes internas y conectores\nLos nombres representan responsabilidades del codigo
+
+@enduml

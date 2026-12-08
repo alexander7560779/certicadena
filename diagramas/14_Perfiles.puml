@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+package "Perfil academico de trazabilidad" <<profile>> {
+
+ class "ContratoPublico" <<stereotype>> {
+red: string
+direccion: address
+}
+ class "RegistroInmutable" <<stereotype>> {
+algoritmo: string = SHA-256
+}
+ class "Class" as MetaClass <<metaclass>>
+ class "Artifact" as MetaArtifact <<metaclass>>
+ ContratoPublico --|> MetaClass : <<extend>>
+ RegistroInmutable --|> MetaArtifact : <<extend>>
+
+}
+note bottom : Aplicacion del perfil\nCertificados usa ContratoPublico\nPDF anclado usa RegistroInmutable
+
+@enduml

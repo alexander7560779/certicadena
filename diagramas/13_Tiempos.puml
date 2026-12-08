@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+robust "Certificado SQL" as SQL
+robust "Transaccion" as TX
+@0
+SQL is PREPARADO
+TX is AUSENTE
+@1
+TX is FIRMADA
+@2
+TX is PENDIENTE
+@4
+TX is INCLUIDA
+@5
+SQL is CONFIRMADO
+@6
+TX is INCLUIDA
+SQL is CONFIRMADO
+highlight 2 to 4 #EEEEEE : Espera de inclusion ilustrativa
+note bottom of SQL : Eje de tiempo de ejemplo, sin medicion de segundos
+
+@enduml

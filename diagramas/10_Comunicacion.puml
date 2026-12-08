@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+object "emisor : Usuario" as u
+object "interfaz : Web" as ui
+object "api : Flask" as api
+object "sql : Base" as db
+object "wallet : Billetera" as w
+object "contrato : Certificados" as c
+u --> ui : 1 preparar
+ui --> api : 1.1 crear PDF
+api --> db : 1.2 guardar PREPARADO
+ui --> w : 2 solicitar firma
+w --> c : 2.1 registrar y pagar
+ui --> api : 3 confirmar tx
+api --> c : 3.1 validar evento
+api --> db : 3.2 confirmar y auditar
+
+@enduml

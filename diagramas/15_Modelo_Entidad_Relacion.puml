@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+hide circle
+entity usuarios {
+ *id : INT <<PK>>
+--
+*direccion : VARCHAR(42) <<UQ>>
+*nombre : VARCHAR(100)
+*creado : DATETIME 
+}
+entity alumnos {
+ *id : INT <<PK>>
+--
+*carnet : VARCHAR(25) <<UQ>>
+*nombres : VARCHAR(100)
+*apellidos : VARCHAR(100) 
+}
+entity cursos {
+ *id : INT <<PK>>
+--
+*nombre : VARCHAR(120) <<UQ>>
+*horas : INT 
+}
+entity certificados {
+ *codigo : VARCHAR(36) <<PK>>
+--
+*alumno_id : INT <<FK>>
+*curso_id : INT <<FK>>
+*usuario_id : INT <<FK>>
+*documento_hash : VARCHAR(64)
+*estado : VARCHAR(12)
+ tx_hash : VARCHAR(66) <<UQ>>
+ bloque : BIGINT
+*creado : DATETIME 
+}
+entity bitacora {
+ *id : INT <<PK>>
+--
+*usuario_id : INT <<FK>>
+ codigo : VARCHAR(36) <<FK>>
+*accion : VARCHAR(40)
+*detalle : VARCHAR(255)
+*creado : DATETIME 
+}
+entity retos {
+ *nonce : VARCHAR(64) <<PK>>
+--
+*direccion : VARCHAR(42)
+*mensaje : TEXT
+*expira : BIGINT
+*usado : INT 
+}
+usuarios ||--o{ certificados
+alumnos ||--o{ certificados
+cursos ||--o{ certificados
+usuarios ||--o{ bitacora
+certificados |o--o{ bitacora
+note bottom of retos : Registro temporal previo al ingreso.\nPuede existir antes de crear un usuario.
+
+@enduml

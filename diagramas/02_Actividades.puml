@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+start
+:Ingresar con firma de billetera;
+:Seleccionar alumno y curso;
+:Generar PDF con marca de agua;
+:Guardar huella y estado PREPARADO;
+if (El emisor acepta la operacion?) then (si)
+ :Firmar transaccion con 0,001 ETH;
+ if (La cadena acepta el registro?) then (si)
+  :Validar recibo y evento;
+  :Confirmar en SQL y agregar bitacora;
+ else (no)
+  :Mostrar error y conservar PREPARADO;
+ endif
+else (no)
+ :Conservar documento preparado;
+endif
+stop
+
+@enduml

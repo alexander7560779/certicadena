@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam monochrome true
+skinparam dpi 150
+actor Emisor
+participant "Interfaz" as UI
+participant "API" as API
+database SQL
+participant "Billetera" as W
+participant "Contrato" as C
+Emisor -> UI : preparar certificado
+UI -> API : POST /api/certificados
+API -> SQL : sp_preparar_certificado()
+SQL --> API : PREPARADO
+API --> UI : codigo y huella del PDF
+UI -> W : registrar(codigoHash, documentoHash)
+W -> Emisor : solicitar firma y pago
+Emisor --> W : autorizar
+W -> C : transaccion firmada + tarifa
+C --> W : recibo y evento
+W --> UI : tx_hash
+UI -> API : confirmar(codigo, tx_hash)
+API -> C : obtener recibo y evento
+C --> API : registro confirmado
+API -> SQL : sp_confirmar_certificado()
+API --> UI : CONFIRMADO
+
+@enduml
