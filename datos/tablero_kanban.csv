@@ -1,0 +1,11 @@
+﻿id,entrega,estado,evidencia,fecha_registro
+K01,Analizar los lineamientos,Terminado,Requisitos y matriz de cumplimiento,2026-12-08
+K02,Diseñar datos normalizados,Terminado,"SQL, diccionario y modelo ER",2026-12-08
+K03,Diseñar las interacciones UML,Terminado,14 PNG y fuentes PlantUML,2026-12-08
+K04,Implementar contrato y pago,Terminado,"Solidity, ABI y bytecode",2026-12-08
+K05,Implementar aplicación y firma,Terminado,Python e interfaz web,2026-12-08
+K06,Verificar motores y reglas,Terminado,24 pruebas por motor,2026-12-08
+K07,Verificar recorrido visual,Terminado,Capturas y PDF de ejemplo,2026-12-08
+K08,Documentar e instalar,Terminado,Informe y scripts de inicio,2026-12-08
+K09,Desplegar en red pública,Pendiente,"Billetera, RPC y transacción pública",2026-12-08
+K10,Validar operadores independientes,Pendiente,Evidencias de nodos y apagado,2026-12-08
