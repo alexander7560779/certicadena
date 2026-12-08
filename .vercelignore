@@ -1,0 +1,12 @@
+datos/cadena/
+datos/pdf/
+datos/*.sqlite
+datos/*.log
+datos/secreto.local
+datos/despliegue.json
+node_modules/
+.venv/
+tests/
+evidencias/
+diagramas/
+.git/

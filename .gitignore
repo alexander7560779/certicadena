@@ -1,0 +1,14 @@
+.env
+.env.local
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.vercel/
+public/static/
+datos/cadena/
+datos/pdf/
+datos/*.sqlite
+datos/*.log
+datos/secreto.local
+datos/despliegue.json
