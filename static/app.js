@@ -6,6 +6,7 @@ let selectedCertificate;
 const byId = id => document.getElementById(id);
 function status(message) { byId('status').textContent = message; }
 async function api(url, options = {}) {
+  if (window.CertiLab) return window.CertiLab.api(url, options);
   options.headers = {...options.headers, 'X-CSRF-Token': config?.csrf || ''};
   if (options.body && !(options.body instanceof FormData)) {
     options.headers['Content-Type'] = 'application/json';
@@ -22,14 +23,28 @@ function node(tag, text, className) {
   if (className) element.className = className;
   return element;
 }
+let pendingAction = false;
 async function safe(action) {
+  if (pendingAction) return;
+  pendingAction = true;
+  const buttons = [...document.querySelectorAll('button:not([data-tab])')];
+  const disabled = buttons.map(button => button.disabled);
+  buttons.forEach(button => button.disabled = true);
+  document.body.setAttribute('aria-busy', 'true');
   try { await action(); } catch (error) { status(error.shortMessage || error.message); }
+  finally {
+    buttons.forEach((button,index) => button.disabled = disabled[index]);
+    document.body.setAttribute('aria-busy', 'false');
+    pendingAction = false;
+  }
 }
 async function initialize() {
   config = await api('/api/config');
   byId('network').textContent = config.modo + ' · Red ' + config.chain_id;
   byId('footer-network').textContent = config.modo;
   byId('demo').hidden = config.chain_id !== 1337;
+  byId('connect').hidden = Boolean(config.modo_browser);
+  if (config.modo_browser && config.direccion) signer = await window.CertiLab.signer();
   byId('logout').hidden = !config.direccion;
   byId('account').textContent = config.direccion ? 'Billetera ' + config.direccion + ' · Saldo ' + ethers.formatEther(config.saldo) + ' ETH' : '';
   if (config.direccion) await refresh();
@@ -37,7 +52,7 @@ async function initialize() {
 async function login(demo) {
   if (demo) {
     if (config.chain_id !== 1337) throw new Error('El laboratorio funciona únicamente en la red local 1337');
-    const provider = new ethers.JsonRpcProvider('http://127.0.0.1:8545');
+    const provider = config.modo_browser ? (await window.CertiLab.signer()).provider : new ethers.JsonRpcProvider('http://127.0.0.1:8545');
     if ((await provider.getNetwork()).chainId !== 1337n) throw new Error('Red local incorrecta');
     signer = ethers.HDNodeWallet.fromPhrase('test test test test test test test test test test test junk').connect(provider);
   } else {
@@ -87,7 +102,10 @@ async function refresh() {
     row.append(node('td',certificate.codigo,'mono'));
     row.append(node('td',certificate.estado));
     const actions = node('td','');
-    const download = node('a','Descargar PDF'); download.href='/api/certificados/'+certificate.codigo+'/pdf';actions.append(download);
+    const download = node('a','Descargar PDF');
+    download.href = config.modo_browser ? window.CertiLab.pdfUrl(certificate.codigo) : '/api/certificados/'+certificate.codigo+'/pdf';
+    download.download = 'Certificado_'+certificate.codigo+'.pdf';
+    actions.append(download);
     if (certificate.estado==='PREPARADO') {
       const register = node('button','Registrar');register.addEventListener('click',()=>showConfirmation(certificate));actions.append(register);
       const recover = node('button','Recuperar confirmación','secondary');
@@ -169,4 +187,9 @@ if (window.ethereum?.on) {
   window.ethereum.on('accountsChanged',()=>{signer=null;status('La cuenta cambió. Conecta de nuevo tu billetera.');});
   window.ethereum.on('chainChanged',()=>{signer=null;status('La red cambió. Revisa la red indicada y vuelve a conectar.');});
 }
-safe(initialize);
+if (byId('backup')) byId('backup').addEventListener('click', () => safe(() => window.CertiLab.backup()));
+safe(async () => {
+  status(window.CertiLab ? 'Preparando el contrato de práctica y recuperando tus datos…' : 'Conectando con la red…');
+  await initialize();
+  status(config.direccion ? 'Sesión recuperada. Puedes continuar con tus certificados.' : 'Pulsa Entrar al laboratorio para registrar alumnos y cursos.');
+});
