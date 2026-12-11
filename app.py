@@ -16,7 +16,7 @@ import sqlite3
 from dotenv import load_dotenv
 from eth_account import Account
 from eth_account.messages import encode_defunct
-from flask import Flask, abort, jsonify, render_template, request, send_file, session, redirect
+from flask import Flask, abort, jsonify, render_template, request, send_file, session, redirect, send_from_directory
 import pymysql
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import landscape, A4
@@ -107,7 +107,7 @@ def emisor(function):
 
 @app.before_request
 def proteger_peticion():
-    if configuracion_pendiente() and request.path not in ('/', '/api/estado') and not request.path.startswith('/static/'):
+    if configuracion_pendiente() and request.path not in ('/', '/sistema', '/api/estado') and not request.path.startswith(('/static/', '/laboratorio/')):
         abort(503, 'Complete la configuracion de la base MySQL y la red de pruebas')
     if request.method == 'POST':
         supplied = request.headers.get('X-CSRF-Token', '')
@@ -123,6 +123,8 @@ def cabeceras(response):
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Referrer-Policy'] = 'same-origin'
     response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8545; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+    if request.path.startswith('/laboratorio/'):
+        response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
     response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -153,6 +155,14 @@ def inicio():
         return render_template('configuracion.html', pendientes=pendientes), 503
     session.setdefault('csrf', secrets.token_hex(32))
     return render_template('index.html')
+
+
+@app.get('/laboratorio/')
+@app.get('/laboratorio/<path:archivo>')
+def laboratorio(archivo='index.html'):
+    if archivo == 'compilado.json':
+        return send_from_directory(ROOT / 'contratos', archivo)
+    return send_from_directory(ROOT / 'laboratorio', archivo)
 
 
 @app.get('/sistema')
