@@ -16,7 +16,7 @@ import sqlite3
 from dotenv import load_dotenv
 from eth_account import Account
 from eth_account.messages import encode_defunct
-from flask import Flask, abort, jsonify, render_template, request, send_file, session
+from flask import Flask, abort, jsonify, render_template, request, send_file, session, redirect
 import pymysql
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import landscape, A4
@@ -146,6 +146,17 @@ def dato(nombre, limite):
 
 @app.get('/')
 def inicio():
+    if EN_VERCEL and configuracion_pendiente():
+        return redirect('/laboratorio/', code=302)
+    pendientes = configuracion_pendiente()
+    if pendientes:
+        return render_template('configuracion.html', pendientes=pendientes), 503
+    session.setdefault('csrf', secrets.token_hex(32))
+    return render_template('index.html')
+
+
+@app.get('/sistema')
+def sistema():
     pendientes = configuracion_pendiente()
     if pendientes:
         return render_template('configuracion.html', pendientes=pendientes), 503
