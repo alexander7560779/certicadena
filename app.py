@@ -270,42 +270,7 @@ def cursos():
     return jsonify(ok=True),201
 
 
-def crear_pdf(codigo, alumno, curso, direccion):
-    buffer=BytesIO()
-    pdf=canvas.Canvas(buffer,pagesize=landscape(A4), invariant=1)
-    width,height=landscape(A4)
-    pdf.setTitle('Certificado '+codigo)
-    pdf.setAuthor('CertiCadena')
-    pdf.setStrokeColor(HexColor('#193e40'))
-    pdf.rect(28,28,width-56,height-56)
-    pdf.saveState()
-    pdf.translate(width/2,height/2)
-    pdf.rotate(25)
-    pdf.setFillColor(HexColor('#e1e8e5'))
-    pdf.setFont('Helvetica-Bold',28)
-    pdf.drawCentredString(0,0,'EMISOR '+direccion[-10:])
-    pdf.restoreState()
-    pdf.setFillColor(HexColor('#193e40'))
-    pdf.setFont('Helvetica-Bold',29)
-    pdf.drawCentredString(width/2,440,'CERTIFICADO DE PARTICIPACION')
-    pdf.setFont('Helvetica',14)
-    pdf.drawCentredString(width/2,387,'Se otorga el presente certificado a')
-    nombre=alumno['nombres']+' '+alumno['apellidos']
-    font_size=min(25,690/max(len(nombre)*0.6,1))
-    pdf.setFont('Helvetica-Bold',font_size)
-    pdf.drawCentredString(width/2,342,nombre)
-    pdf.setFont('Helvetica',14)
-    pdf.drawCentredString(width/2,294,'Por su participacion en el curso')
-    pdf.setFont('Helvetica-Bold',min(21,690/max(len(curso['nombre'])*0.6,1)))
-    pdf.drawCentredString(width/2,259,curso['nombre'])
-    pdf.setFont('Helvetica',12)
-    pdf.drawCentredString(width/2,224,str(curso['horas'])+' horas academicas')
-    pdf.setFont('Helvetica',9)
-    pdf.drawString(55,116,'Codigo '+codigo)
-    pdf.drawString(55,96,'Emisor '+direccion)
-    pdf.drawString(55,76,'Verifique este archivo en CertiCadena. La huella SHA-256 se registra en el contrato.')
-    pdf.save()
-    return buffer.getvalue()
+from diseno_certificado import crear_pdf
 
 
 @app.post('/api/certificados')
