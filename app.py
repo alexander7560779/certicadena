@@ -124,7 +124,7 @@ def cabeceras(response):
     response.headers['Referrer-Policy'] = 'same-origin'
     response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8545; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
     if request.path.startswith('/laboratorio/'):
-        response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
+        response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("script-src 'self'", "script-src 'self' 'unsafe-eval'").replace("connect-src 'self' http://127.0.0.1:8545", "connect-src 'self' data:")
     response.headers['Cache-Control'] = 'no-store'
     return response
 
