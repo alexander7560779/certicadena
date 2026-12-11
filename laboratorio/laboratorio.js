@@ -151,29 +151,59 @@ window.CertiLab = (() => {
   }
 
   async function makePdf(certificate, student, course) {
-    const {PDFDocument, StandardFonts, rgb, degrees} = PDFLib;
+    const {PDFDocument, StandardFonts, rgb} = PDFLib;
     const document = await PDFDocument.create();
     const regular = await document.embedFont(StandardFonts.Helvetica);
     const bold = await document.embedFont(StandardFonts.HelveticaBold);
+    const serif = await document.embedFont(StandardFonts.TimesRomanBold);
     const page = document.addPage([842,595]);
-    const ink = rgb(0.09,0.23,0.24);
-    const centered = (text, y, size, font = regular) => {
-      const fitted = Math.min(size, 730 / Math.max(font.widthOfTextAtSize(text,1),1));
-      page.drawText(text,{x:(842-font.widthOfTextAtSize(text,fitted))/2,y,size:fitted,font,color:ink});
+    const color = hex => rgb(parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);
+    const navy=color('#073574'), ink=color('#122D55'), gold=color('#EBC444'), gray=color('#58667A');
+    const rect=(x,y,width,height,fill)=>page.drawRectangle({x,y,width,height,color:fill});
+    const text=(value,x,y,size=12,font=regular,fill=ink)=>page.drawText(String(value),{x,y,size,font,color:fill});
+    const center=(value,y,size=12,font=regular,fill=ink)=>text(value,475-font.widthOfTextAtSize(String(value),size)/2,y,size,font,fill);
+    const line=(x1,y1,x2,y2,fill=gold,width=.7)=>page.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},color:fill,thickness:width});
+    const image = async filename => {
+      const response = await fetch('/static/certificados/'+filename);
+      if (!response.ok) throw new Error('No se pudo cargar el diseño del certificado. Actualiza la página e intenta de nuevo.');
+      return document.embedJpg(await response.arrayBuffer());
     };
-    page.drawRectangle({x:28,y:28,width:786,height:539,borderWidth:1,borderColor:ink});
-    page.drawText('EMISOR '+account().address.slice(-10),{x:250,y:185,size:32,font:bold,rotate:degrees(25),color:rgb(.88,.92,.9)});
-    centered('CERTIFICADO DE PARTICIPACIÓN',440,28,bold);
-    centered('Se otorga el presente certificado a',387,14);
-    centered(student.nombres+' '+student.apellidos,342,25,bold);
-    centered('Por su participación en el curso',294,14);
-    centered(course.nombre,259,21,bold);
-    centered(course.horas+' horas académicas',224,12);
-    page.drawText('Código '+certificate.codigo,{x:55,y:116,size:10,font:regular,color:ink});
-    page.drawText('Emisor '+account().address,{x:55,y:96,size:9,font:regular,color:ink});
-    page.drawText('Práctica académica. Verifica la huella del PDF en este laboratorio.',{x:55,y:76,size:10,font:regular,color:ink});
-    document.setTitle('Certificado '+certificate.codigo);
-    document.setAuthor('CertiCadena — Laboratorio');
+    const identity = await image('ubi_identidad.jpg');
+    rect(0,0,842,595,color('#FCFBF7'));rect(0,0,112,595,navy);
+    for(const y of [75,190,305])page.drawImage(identity,{x:0,y,width:112,height:112,opacity:.10});
+    page.drawImage(identity,{x:12,y:463,width:88,height:88});rect(110,0,3,595,gold);
+    text('UBI LA PAZ',56-bold.widthOfTextAtSize('UBI LA PAZ',10)/2,443,10,bold,rgb(1,1,1));
+    page.drawText('CONOCIMIENTO  /  TECNOLOGÍA  /  INTEGRIDAD',{x:57,y:110,size:8,font:regular,color:rgb(1,1,1),rotate:PDFLib.degrees(90)});
+    page.drawRectangle({x:133,y:84,width:687,height:489,borderColor:gold,borderWidth:.65});
+    page.drawRectangle({x:139,y:90,width:675,height:477,borderColor:color('#E4E8ED'),borderWidth:.5});
+    text('UNIVERSIDAD BOLIVIANA',157,541,14,bold);text('DE INFORMÁTICA',157,521,14,bold);
+    text('LA PAZ  |  FORMACIÓN Y TECNOLOGÍA',157,501,9,regular,gray);
+    text('CERTIFICADO',157,439,43,serif);text('D E   P A R T I C I P A C I Ó N',160,414,15);
+    rect(157,397,630,2,gold);page.drawImage(identity,{x:388,y:208,width:170,height:170,opacity:.035});
+    function block(value,y,size,font,maxWidth=610){
+      const words=String(value).trim().split(/\s+/);let lines=[],current='';
+      for(const word of words){const candidate=(current+' '+word).trim();if(font.widthOfTextAtSize(candidate,size)>maxWidth&&current){lines.push(current);current=word;}else current=candidate;}
+      if(current)lines.push(current);
+      if(lines.length>2||lines.some(x=>font.widthOfTextAtSize(x,size)>maxWidth)){lines=[words.join(' ')];size=Math.min(size,maxWidth/Math.max(font.widthOfTextAtSize(lines[0],1),1));}
+      lines.forEach((value,index)=>center(value,y+(lines.length-1)*size*.54-index*size*1.08,size,font));
+    }
+    center('Se otorga el presente certificado a',372,12,regular,gray);
+    const name=(student.nombres+' '+student.apellidos).trim().toLocaleLowerCase('es').replace(/(^|\s)\p{L}/gu,part=>part.toLocaleUpperCase('es'));
+    block(name,330,29,serif);line(276,304,674,304);
+    center('Por su participación en el curso',282,12,regular,gray);block(course.nombre,252,21,bold);
+    rect(371,200,208,28,color('#EFF3F9'));center(course.horas+' HORAS ACADÉMICAS',210,10,bold);
+    line(157,180,787,180,color('#D5DDE8'));
+    text('REGISTRO DIGITAL VERIFICABLE',157,157,10,bold);
+    text('La huella SHA-256 del PDF se registra en el contrato inteligente.',157,141,9,regular,gray);
+    text('Comprueba el archivo original y su código en CertiCadena.',157,127,9,regular,gray);
+    text('Proyecto académico · Diseño institucional de referencia · CertiCadena',157,106,8,regular,gray);
+    page.drawCircle({x:752,y:140,size:25,borderColor:gold,borderWidth:1.3});
+    text('SHA',752-bold.widthOfTextAtSize('SHA',10)/2,143,10,bold);text('256',752-regular.widthOfTextAtSize('256',10)/2,130,10);
+    rect(112,0,730,65,navy);text('CÓDIGO DE CERTIFICADO',157,45,7.5,bold,gold);text(certificate.codigo,285,45,8,regular,rgb(1,1,1));
+    text('BILLETERA DEL EMISOR: '+account().address,157,29,7.5,regular,rgb(1,1,1));
+    text('Conserva el PDF original. Cualquier modificación cambia su huella digital.',157,15,7,regular,color('#C8D6EC'));
+    document.setTitle('Certificado de participación - '+certificate.codigo);
+    document.setAuthor('CertiCadena - Proyecto académico');
     return document.save();
   }
 
